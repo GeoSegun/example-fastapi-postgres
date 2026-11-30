@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import Annotated, Generator
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import DateTime, Integer, String, create_engine, select, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
@@ -18,7 +18,7 @@ def normalise_database_url(url: str) -> str:
     return url
 
 
-APP_VERSION = "v1"
+APP_VERSION = "v2"
 DATABASE_URL = normalise_database_url(os.environ["DATABASE_URL"])
 
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
@@ -92,6 +92,14 @@ def version():
 @app.get("/notes", response_model=list[NoteOut])
 def list_notes(session: SessionDep):
     return session.scalars(select(Note).order_by(Note.id)).all()
+
+
+@app.get("/notes/{note_id}", response_model=NoteOut)
+def get_note(note_id: int, session: SessionDep):
+    note = session.get(Note, note_id)
+    if note is None:
+        raise HTTPException(status_code=404, detail="Note not found")
+    return note
 
 
 @app.post("/notes", response_model=NoteOut, status_code=201)
