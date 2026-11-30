@@ -40,6 +40,11 @@ curl http://127.0.0.1:8000/notes
 Use the private connection URI from the database's **Connection** tab when the
 database and web service are in the same workspace. Do not commit `.env`.
 
+## Versions
+
+`main` contains v2, which adds `GET /notes/{note_id}`. The tutorial's first
+deploy uses the earlier `Notes API: FastAPI and PostgreSQL` commit (v1).
+
 ## Schema note
 
 The demo creates its table on startup with `Base.metadata.create_all()`. That
